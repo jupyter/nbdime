@@ -282,7 +282,10 @@ class GitMerge(Merge):
 
 
 class NbDiff(GitDiff):
-    pass
+    ignore_trailing_space = Bool(
+        False,
+        help="ignore trailing spaces and tabs in cell sources in terminal output.",
+    ).tag(config=True)
 
 class NbDiffWeb(Web, GitDiff):
     pass

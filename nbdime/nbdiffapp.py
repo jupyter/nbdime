@@ -3,6 +3,8 @@
 # Copyright (c) IPython Development Team.
 # Distributed under the terms of the Modified BSD License.
 
+import argparse
+from copy import copy
 import json
 import os
 import sys
@@ -42,6 +44,26 @@ def main_diff(args):
         return _handle_diff(base, remote, output, args)
 
 
+def _trim_source_trailing_space(notebook):
+    """Copy cell sources for terminal display with trailing whitespace normalized."""
+    display = copy(notebook)
+    display.cells = []
+    for cell in notebook.cells:
+        cell = copy(cell)
+        lines = []
+        for line in cell.source.splitlines(keepends=True):
+            body = line.rstrip("\r\n")
+            ending = line[len(body):]
+            trimmed = body.rstrip(" \t")
+            if not trimmed and not ending:
+                # An unterminated blank line needs one character to stay present.
+                trimmed = " "
+            lines.append(trimmed + ending)
+        cell.source = "".join(lines)
+        display.cells.append(cell)
+    return display
+
+
 def _handle_diff(base, remote, output, args):
     """Handles diffs of files, either as filenames or file-like objects"""
     # Check that if args are filenames they either exist, or are
@@ -58,6 +80,10 @@ def _handle_diff(base, remote, output, args):
     # Perform actual work:
     a = read_notebook(base, on_null='empty')
     b = read_notebook(remote, on_null='empty')
+
+    if not output and getattr(args, 'ignore_trailing_space', False):
+        a = _trim_source_trailing_space(a)
+        b = _trim_source_trailing_space(b)
 
     d = diff_notebooks(a, b)
 
@@ -118,6 +144,13 @@ def _build_arg_parser(prog=None):
         default=None,
         help="if supplied, the diff is written to this file. "
              "Otherwise it is printed to the terminal.")
+
+    parser.add_argument(
+        '-Z', '--ignore-trailing-space',
+        action=argparse.BooleanOptionalAction,
+        default=False,
+        help="ignore trailing spaces and tabs in cell sources in terminal output.",
+    )
 
     return parser
 

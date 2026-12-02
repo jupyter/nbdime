@@ -123,6 +123,70 @@ def test_nbdiff_app_unicode_safe(filespath):
     check_call([sys.executable, '-m', 'nbdime.nbdiffapp', afn, bfn], env=env)
 
 
+def test_nbdiff_app_ignore_trailing_space(tmp_path, capsys):
+    def write_notebook(path, first, second, stream):
+        nbformat.write(nbformat.v4.new_notebook(cells=[
+            nbformat.v4.new_code_cell(first, id='trailing-space'),
+            nbformat.v4.new_code_cell(second, id='indentation'),
+            nbformat.v4.new_code_cell(
+                'print("text")', id='output',
+                outputs=[nbformat.v4.new_output('stream', name='stdout', text=stream)],
+            ),
+        ]), path)
+
+    base = tmp_path / 'base.ipynb'
+    remote = tmp_path / 'remote.ipynb'
+    write_notebook(base, 'x = 1  \t\r\nprint(x)\t', 'if False:  \n    print(x)\n', 'text  \n')
+    write_notebook(remote, 'x = 1\r\nprint(x)', 'if False:\n  print(x)\n', 'text\n')
+    args = ['--no-color', '--no-git', '--no-use-diff', str(base), str(remote)]
+
+    assert nbdiffapp.main(args) == 0
+    default = capsys.readouterr().out
+    assert '/cells/0/source' in default
+
+    assert nbdiffapp.main(['-Z', *args]) == 0
+    display = capsys.readouterr().out
+    assert '/cells/0/source' not in display
+    assert '/cells/1/source' in display
+    assert '   if False:\n' in display
+    assert '-      print(x)\n+    print(x)\n' in display
+    assert '/cells/2/outputs/0/text' in display
+
+    diff = tmp_path / 'diff.json'
+    filtered = tmp_path / 'filtered.json'
+    assert nbdiffapp.main(['--out', str(diff), *args]) == 0
+    assert nbdiffapp.main(['-Z', '--out', str(filtered), *args]) == 0
+    assert filtered.read_bytes() == diff.read_bytes()
+
+
+@pytest.mark.parametrize(('before', 'after', 'has_diff'), [
+    ('value = 1\n', 'value = 1\n  ', True),
+    ('value = 1\n  ', 'value = 1\n\t', False),
+])
+def test_nbdiff_app_ignore_trailing_space_unterminated_blank_line(
+        tmp_path, capsys, before, after, has_diff):
+    paths = []
+    for name, source in (('before', before), ('after', after)):
+        path = tmp_path / (name + '.ipynb')
+        cell = nbformat.v4.new_code_cell(source, id='source')
+        nbformat.write(nbformat.v4.new_notebook(cells=[cell]), path)
+        paths.append(str(path))
+
+    assert nbdiffapp.main(['-Z', '--no-color', *paths]) == 0
+    assert bool(capsys.readouterr().out) == has_diff
+
+
+def test_nbdiff_app_ignore_trailing_space_config(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / 'nbdime_config.json').write_text(
+        json.dumps({'NbDiff': {'ignore_trailing_space': True}}),
+        encoding='utf-8',
+    )
+    parser = nbdiffapp._build_arg_parser('nbdiff')
+    assert parser.parse_args([]).ignore_trailing_space
+    assert not parser.parse_args(['--no-ignore-trailing-space']).ignore_trailing_space
+
+
 def test_nbdiff_app_only_source(filespath, tmpdir, reset_notebook_diff):
     afn = os.path.join(filespath, "multilevel-test-base.ipynb")
     bfn = os.path.join(filespath, "multilevel-test-local.ipynb")

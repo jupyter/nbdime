@@ -34,6 +34,7 @@ The current output of `nbdime --config` is:
       Ignore: {}
       attachments: null
       color_words: false
+      ignore_trailing_space: false
       text_similarity_ignore_whitespace: true
       text_similarity_threshold: 0.3
       details: null
@@ -187,6 +188,26 @@ The current output of `nbdime --config` is:
 
 
 
+
+Trailing whitespace in terminal diffs
+-------------------------------------
+
+To hide trailing spaces and tabs in a terminal review, run
+:command:`nbdiff --ignore-trailing-space BASE.ipynb REMOTE.ipynb` (or use
+``-Z``). The flag ignores spaces and tabs at the end of source lines while
+keeping indentation and blank lines in the comparison. Trailing spaces can
+affect string literals and Markdown hard breaks, so the option is off by
+default. The JSON diff produced by ``--out`` uses the original cell sources.
+
+To set the terminal option in ``nbdime_config.json``::
+
+    {
+      "NbDiff": {
+        "ignore_trailing_space": true
+      }
+    }
+
+Use ``--no-ignore-trailing-space`` to override this setting on the command line.
 
 Sections
 --------
