@@ -5,33 +5,44 @@ Notebook Extensions
 Installation
 ============
 
-To install and enable the nbdime jupyter extensions, run::
+Install nbdime as described in :doc:`installing` in the environment where
+you run JupyterLab. The package installs and enables the server extension
+and the prebuilt JupyterLab extension. Check their status with the Jupyter
+commands for that environment.
 
-    nbdime extensions --enable [--sys-prefix/--user/--system]
+.. code-block:: bash
 
-Or, if you prefer full control, you can run the individual steps::
+    jupyter server extension list
+    jupyter labextension list
 
-    jupyter serverextension enable --py nbdime [--sys-prefix/--user/--system]
+Look for ``nbdime`` in the server list and ``nbdime-jupyterlab`` in the
+JupyterLab list. If an installed extension is disabled, enable it in the
+active environment.
 
-    jupyter nbextension install --py nbdime [--sys-prefix/--user/--system]
-    jupyter nbextension enable --py nbdime [--sys-prefix/--user/--system]
+.. code-block:: bash
 
-    jupyter labextension install nbdime-jupyterlab
+    jupyter server extension enable nbdime --sys-prefix
+    jupyter labextension enable nbdime-jupyterlab --level=sys_prefix
 
-This will install the nbdime notebook server extension, the notebook
-frontend extension, and the jupyterlab frontend extension.
+Classic Notebook 6
+------------------
 
-The ``--system`` (default) and ``--user`` flags determine which users
-the extensions will be configured for. Note that you should
-use ``--sys-prefix`` to only enable it for the currently active
-virtual environment (e.g. with conda or virtualenv).
+The classic Notebook 6 server extension requires Jupyter Server 1
+(``jupyter-server<2``). Use the classic extension commands to register
+it manually in that environment.
+
+.. code-block:: bash
+
+    jupyter serverextension enable --py nbdime --sys-prefix
+    jupyter nbextension install --py nbdime --sys-prefix
+    jupyter nbextension enable --py nbdime --sys-prefix
 
 
 Usage
 =====
 
-After installing the extensions, one or two buttons should show up in the
-notebook toolbar, as shown in the figure below.
+After installing the classic Notebook extension, one or two buttons should
+appear in the notebook toolbar.
 
 .. figure:: images/nbext-preview.png
    :alt: nbdime buttons in notebook extension
@@ -50,20 +61,23 @@ Clicking the checkpoint button will similarly show the diff between the
 Removal
 =======
 
-To disable and uninstall the nbdime jupyter extensions, run::
+Disable the JupyterLab and server extensions in the active environment.
 
-    nbdime extensions --disable [--sys-prefix/--user/--system]
+.. code-block:: bash
 
-Or, if you prefer full control, you can run the individual steps::
+    jupyter labextension disable nbdime-jupyterlab --level=sys_prefix
+    jupyter server extension disable nbdime --sys-prefix
 
-    jupyter serverextension disable --py nbdime [--sys-prefix/--user/--system]
+For Notebook 6, use the classic extension commands.
 
-    jupyter nbextension disable --py nbdime [--sys-prefix/--user/--system]
-    jupyter nbextension uninstall --py nbdime [--sys-prefix/--user/--system]
+.. code-block:: bash
 
-    jupyter labextension uninstall nbdime-jupyterlab
+    jupyter serverextension disable --py nbdime --sys-prefix
+    jupyter nbextension disable --py nbdime --sys-prefix
+    jupyter nbextension uninstall --py nbdime --sys-prefix
 
-The flags are the same as for the installation step.
+Uninstall the nbdime Python package from that environment to remove the
+remaining extension files.
 
 If your extension install/configuration gets messed up, run::
 

@@ -9,23 +9,10 @@ To install the latest stable release using :command:`pip`::
 
     pip install --upgrade nbdime
 
-This will also install and enable the nbdime extensions
-(server, notebook and jupyterlab). To disable these extensions, run::
-
-    nbdime extensions --disable [--sys-prefix/--user/--system]
-
-The ``--system`` (default) and ``--user`` flags determine which users
-the extensions will be configured for. Note that you should
-use ``--sys-prefix`` to only enable it for the currently active
-virtual environment (e.g. with conda or virtualenv).
-
-If the extensions did not install/enable on install, you can run::
-
-    nbdime extensions --enable [--sys-prefix/--user/--system]
-
-where the flags are the same as described above.
-
-For manual registration see :doc:`extensions`.
+For JupyterLab integration, install nbdime in the same Python environment
+where you run JupyterLab. The package includes the server extension and the
+prebuilt JupyterLab extension. See :doc:`extensions` for commands to check,
+enable, or disable them.
 
 
 Dependencies
