@@ -25,6 +25,7 @@
     "lib/*.js.map",
     "lib/*.d.ts",
     "style/*.css",
+    "style/index.js",
     "schema/*.json",
     "src/*.ts"
   ],
@@ -39,6 +40,7 @@
     "clean:labextension": "rimraf ../../nbdime/labextension",
     "clean:lib": "rimraf tsconfig.tsbuildinfo lib",
     "prepublishOnly": "npm run build",
+    "test": "node --test test/package.test.js",
     "update": "rimraf node_modules/nbdime && npm install && npm run build",
     "watch": "run-p watch:src watch:labextension",
     "watch:src": "tsc -w --sourceMap",
