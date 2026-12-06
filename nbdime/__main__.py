@@ -18,8 +18,10 @@ HELP_MESSAGE_VERBOSE = ("Usage: nbdime [OPTIONS]\n\n"
                        "Examples: nbdime --version\n"
                        "          nbdime show -h\n"
                        "          nbdime merge-web\n\n"
-                       "          nbdime config-git (--enable | --disable)\n"
-                       "          nbdime extensions (--enable | --disable)\n\n"
+                       "          nbdime config-git (--enable | --disable)\n\n"
+                       "nbdime extensions --enable and --disable call missing\n"
+                       "or deprecated Jupyter commands. pip install enables\n"
+                       "the extensions.\n"
                        "Documentation: https://nbdime.readthedocs.io" % ", ".join(COMMANDS))
 
 

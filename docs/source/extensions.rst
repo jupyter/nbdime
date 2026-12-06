@@ -5,26 +5,32 @@ Notebook Extensions
 Installation
 ============
 
-To install and enable the nbdime jupyter extensions, run::
+Install nbdime in the same environment as JupyterLab, as described in
+:doc:`installing`. That install enables the server extension and
+installs the prebuilt JupyterLab extension. Check both from that
+environment::
 
-    nbdime extensions --enable [--sys-prefix/--user/--system]
+    jupyter server extension list
+    jupyter labextension list
 
-Or, if you prefer full control, you can run the individual steps::
+``nbdime`` should be listed as enabled under the environment's config
+directory, and ``nbdime-jupyterlab`` should be listed as enabled.
 
-    jupyter serverextension enable --py nbdime [--sys-prefix/--user/--system]
+``nbdime extensions --enable`` is not that install step. It still calls
+``jupyter serverextension``, ``jupyter nbextension``, and
+``jupyter labextension install``. On current Jupyter the first two
+commands are missing, and ``jupyter labextension install`` is
+deprecated and does not enable this prebuilt extension.
 
-    jupyter nbextension install --py nbdime [--sys-prefix/--user/--system]
-    jupyter nbextension enable --py nbdime [--sys-prefix/--user/--system]
+If either extension is disabled, enable it again with::
 
-    jupyter labextension install nbdime-jupyterlab
+    jupyter server extension enable nbdime --sys-prefix
+    jupyter labextension enable nbdime-jupyterlab
+    jupyter labextension unlock nbdime-jupyterlab
 
-This will install the nbdime notebook server extension, the notebook
-frontend extension, and the jupyterlab frontend extension.
-
-The ``--system`` (default) and ``--user`` flags determine which users
-the extensions will be configured for. Note that you should
-use ``--sys-prefix`` to only enable it for the currently active
-virtual environment (e.g. with conda or virtualenv).
+``--sys-prefix`` writes the server extension config into the active
+environment. Disabling the JupyterLab extension also locks it, so
+enabling it again includes ``unlock``.
 
 
 Usage
@@ -50,20 +56,18 @@ Clicking the checkpoint button will similarly show the diff between the
 Removal
 =======
 
-To disable and uninstall the nbdime jupyter extensions, run::
+To disable the extensions in the active environment, run::
 
-    nbdime extensions --disable [--sys-prefix/--user/--system]
+    jupyter server extension disable nbdime --sys-prefix
+    jupyter labextension disable nbdime-jupyterlab
 
-Or, if you prefer full control, you can run the individual steps::
+``nbdime extensions --disable`` still calls ``jupyter serverextension``,
+``jupyter nbextension``, and ``jupyter labextension uninstall``. Those
+commands are missing or cannot uninstall this prebuilt extension.
 
-    jupyter serverextension disable --py nbdime [--sys-prefix/--user/--system]
-
-    jupyter nbextension disable --py nbdime [--sys-prefix/--user/--system]
-    jupyter nbextension uninstall --py nbdime [--sys-prefix/--user/--system]
-
-    jupyter labextension uninstall nbdime-jupyterlab
-
-The flags are the same as for the installation step.
+To turn the extensions back on, use the enable commands in the
+installation section. Uninstalling the nbdime package removes the
+extension files.
 
 If your extension install/configuration gets messed up, run::
 
