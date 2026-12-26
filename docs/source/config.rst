@@ -230,6 +230,32 @@ GitMerge
 
 
 
+Ignoring execution counts and outputs
+-------------------------------------
+
+To see source edits in Git without the noise from re-running cells, put
+the following in ``nbdime_config.json``:
+
+.. code-block:: json
+
+    {
+      "GitDiff": {
+        "details": false,
+        "outputs": false
+      }
+    }
+
+Setting ``details`` to ``false`` ignores ``execution_count`` on code cells and
+their outputs. It still shows changes to output content. Setting ``outputs``
+to ``false`` hides the entire output list, but leaves the execution count
+on the cell itself. Use both settings to hide both kinds of changes.
+Other differences, such as edits to source and metadata, remain visible.
+
+Use these options together instead of combining ``details`` with an
+``Ignore`` rule for ``/cells/*/outputs``. Selecting diff targets resets
+the ignore rules for those paths.
+
+
 Configuring ignores
 -------------------
 
